@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tab Tools",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Copies the tab URL, names vague tabs, renames tabs, closes tabs you have not opened for a set time, and applies bookmark plans.",
   "icons": {
     "16": "icons/icon-16.png",

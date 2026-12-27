@@ -204,8 +204,20 @@ async function forgetTab(tabId) {
 chrome.tabs.onRemoved.addListener(forgetTab);
 chrome.tabs.onReplaced.addListener((_added, removed) => forgetTab(removed));
 
+// The plan writer opens a local marker. Never read plan data from a tab.
+function checkPlanSignal(url) {
+  if (!url?.startsWith("file:///") || !url.endsWith("/chrome/copy-url/bookmark-plan-ready.html")) return;
+  // An alarm may have started reading the previous file before the rename.
+  // Recheck after that run settles. Concurrent rechecks share the next run.
+  if (planRun) return planRun.then(applyBookmarkPlan, applyBookmarkPlan);
+  return applyBookmarkPlan();
+}
+
+chrome.tabs.onCreated.addListener((tab) => checkPlanSignal(tab.pendingUrl || tab.url));
+
 chrome.tabs.onUpdated.addListener((tabId, change) => {
   if (!change.url) return;
+  checkPlanSignal(change.url);
   // Single-page apps change the URL without loading a new page.
   if (/^https?:/.test(change.url)) chrome.tabs.sendMessage(tabId, { type: "refresh" }).catch(() => {});
   // A chrome:// or file page has no content script to report a title.
